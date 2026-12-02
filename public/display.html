@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ราคาทองคำวันนี้ — ห้างทองเพชรรัตน์ (บ้านกรวด)</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <style>
+    :root {
+      --red-bright: #a8101a;
+      --red-mid: #73080f;
+      --red-deep: #3d0206;
+      --red-panel: rgba(54, 4, 8, 0.72);
+      --red-row-alt: rgba(122, 10, 18, 0.42);
+      --gold-bright: #ffe46b;
+      --gold-rich: #f5c33b;
+      --gold-mid: #d4a11e;
+      --gold-line: rgba(255, 216, 77, 0.34);
+      --gold-border: rgba(255, 224, 102, 0.65);
+      --text-white: #ffffff;
+      --text-cream: #fff4d2;
+      --text-muted-real: rgba(255, 232, 176, 0.42);
+      --buy-green: #7ef2a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text-white);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 214, 77, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(212, 161, 30, 0.10) 0%, transparent 45%),
+        linear-gradient(160deg, var(--red-bright) 0%, var(--red-mid) 48%, var(--red-deep) 100%);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .board-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(10px, 1.4vh, 20px) clamp(12px, 1.8vw, 28px);
+      gap: clamp(8px, 1.1vh, 16px);
+    }
+
+    /* Top bar: Logo + Title + Reference Bar + Live Clock */
+    .board-header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: clamp(12px, 1.8vw, 28px);
+      padding: clamp(8px, 1.1vh, 15px) clamp(14px, 1.8vw, 26px);
+      background: linear-gradient(180deg, rgba(130, 11, 20, 0.9) 0%, rgba(69, 4, 9, 0.92) 100%);
+      border: 2px solid var(--gold-border);
+      border-radius: 16px;
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 240, 170, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.2vw, 18px);
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: clamp(44px, 5.2vh, 72px);
+      height: clamp(44px, 5.2vh, 72px);
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: #4e0409;
+      object-fit: cover;
+      box-shadow: 0 0 18px rgba(255, 216, 77, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(20px, 2.5vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: linear-gradient(180deg, #fff7c2 0%, var(--gold-bright) 48%, #e2a418 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: clamp(11px, 1.15vw, 17px);
+      color: var(--text-cream);
+      opacity: 0.85;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Reference GTA Strip in center of header */
+    .ref-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.6vw, 24px);
+      padding: clamp(6px, 0.9vh, 12px) clamp(12px, 1.5vw, 24px);
+      background: rgba(34, 2, 4, 0.55);
+      border: 1.5px solid var(--gold-line);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ref-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+
+    .ref-label {
+      font-size: clamp(10px, 0.95vw, 14px);
+      color: var(--gold-bright);
+      opacity: 0.9;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .ref-val {
+      font-size: clamp(18px, 2.05vw, 32px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-white);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .ref-divider {
+      width: 1px;
+      height: clamp(26px, 3.6vh, 44px);
+      background: var(--gold-line);
+    }
+
+    .ref-badge-manual {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      font-size: clamp(9px, 0.8vw, 11px);
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--gold-bright);
+      color: #4a0408;
+      vertical-align: middle;
+    }
+
+    /* Right side: Update info + Clock + Controls */
+    .meta-controls {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.1vw, 18px);
+    }
+
+    .clock-box {
+      text-align: right;
+      line-height: 1.15;
+    }
+
+    .clock-time {
+      font-size: clamp(18px, 1.9vw, 30px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .clock-meta {
+      font-size: clamp(10px, 0.95vw, 14px);
+      color: var(--text-cream);
+      opacity: 0.82;
+      white-space: nowrap;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: clamp(34px, 3.8vh, 46px);
+      height: clamp(34px, 3.8vh, 46px);
+      border-radius: 10px;
+      border: 1.5px solid var(--gold-line);
+      background: rgba(45, 4, 7, 0.65);
+      color: var(--gold-bright);
+      font-size: clamp(15px, 1.5vw, 20px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 224, 102, 0.2);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0);
+    }
+
+    .icon-btn.spinning {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    :fullscreen .ctrl-group {
+      opacity: 0.35;
+    }
+    :fullscreen .ctrl-group:hover {
+      opacity: 1;
+    }
+
+    .offline-banner {
+      display: none;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(255, 214, 77, 0.6);
+      color: #fff1b8;
+      font-size: clamp(12px, 1.1vw, 16px);
+      font-weight: 600;
+      text-align: center;
+    }
+    .offline-banner.visible {
+      display: block;
+    }
+
+    /* Main Price Board Grid */
+    .board-frame {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto repeat(5, minmax(0, 1fr));
+      background: var(--red-panel);
+      border: 2.5px solid var(--gold-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.55),
+        inset 0 0 40px rgba(255, 214, 77, 0.06);
+    }
+
+    .grid-head,
+    .grid-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.1fr) 1.25fr 1.25fr 1.25fr;
+      align-items: stretch;
+    }
+
+    .grid-head {
+      background: linear-gradient(180deg, #ffe97d 0%, #f1b929 52%, #cf9012 100%);
+      color: #460307;
+      border-bottom: 2px solid #fff2ab;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .head-cell {
+      padding: clamp(8px, 1.25vh, 18px) clamp(8px, 1.2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-right: 1.5px solid rgba(90, 6, 12, 0.28);
+    }
+
+    .head-cell:first-child {
+      align-items: flex-start;
+      text-align: left;
+      padding-left: clamp(16px, 2vw, 32px);
+    }
+
+    .head-cell:last-child {
+      border-right: none;
+    }
+
+    .head-title {
+      font-size: clamp(15px, 1.95vw, 31px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .head-sub {
+      font-size: clamp(10px, 0.95vw, 14px);
+      font-weight: 700;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .grid-row {
+      border-bottom: 1.5px solid var(--gold-line);
+      transition: background 0.2s ease;
+    }
+
+    .grid-row:nth-child(odd) {
+      background: var(--red-row-alt);
+    }
+
+    .grid-row:last-child {
+      border-bottom: none;
+    }
+
+    .cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(4px, 0.7vh, 12px) clamp(8px, 1.2vw, 20px);
+      border-right: 1px solid var(--gold-line);
+      min-width: 0;
+    }
+
+    .cell:last-child {
+      border-right: none;
+    }
+
+    .weight-cell {
+      align-items: flex-start;
+      padding-left: clamp(16px, 2vw, 32px);
+      background: linear-gradient(90deg, rgba(255, 214, 77, 0.08) 0%, transparent 100%);
+    }
+
+    .weight-name {
+      font-size: clamp(22px, 2.95vw, 48px);
+      font-weight: 800;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      line-height: 1.08;
+    }
+
+    .weight-grams {
+      font-size: clamp(12px, 1.25vw, 20px);
+      font-weight: 600;
+      color: var(--text-cream);
+      opacity: 0.76;
+      margin-top: 2px;
+    }
+
+    .price-rounded {
+      font-size: clamp(26px, 4.15vw, 68px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      color: var(--text-white);
+      text-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.65),
+        0 0 1px rgba(255, 224, 102, 0.35);
+    }
+
+    .cell.col-bar-sell .price-rounded {
+      color: #fff8dc;
+    }
+
+    .cell.col-buyback .price-rounded {
+      color: var(--gold-bright);
+    }
+
+    .price-real {
+      font-size: clamp(10px, 1.05vw, 16px);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted-real);
+      margin-top: clamp(2px, 0.35vh, 6px);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+    }
+
+    /* Footer bar */
+    .board-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px;
+      font-size: clamp(11px, 1vw, 14px);
+      color: rgba(255, 240, 194, 0.68);
+      flex-wrap: wrap;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 2, 4, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(940px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #2b0408;
+      border: 2px solid var(--gold-border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      color: #fff8e6;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #7d0a12 0%, #4b0408 100%);
+      border-bottom: 1.5px solid var(--gold-line);
+    }
+
+    .modal-head h2 {
+      font-size: 20px;
+      color: var(--gold-bright);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      user-select: text;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-line);
+      background: rgba(15, 2, 4, 0.72);
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+
+    .section-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(74, 5, 11, 0.55);
+      border: 1px solid var(--gold-line);
+    }
+
+    .section-box h3 {
+      font-size: 15px;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+    }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .formula-table th,
+    .formula-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 216, 77, 0.18);
+      text-align: center;
+    }
+
+    .formula-table th {
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .formula-table td:first-child,
+    .formula-table th:first-child {
+      text-align: left;
+      padding-left: 8px;
+      font-weight: 700;
+    }
+
+    .formula-table input {
+      width: 84px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--gold-line);
+      background: rgba(15, 2, 4, 0.75);
+      color: #ffffff;
+      text-align: right;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(35, 3, 5, 0.9);
+      border-top: 1.5px solid var(--gold-line);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe77a 0%, #eab222 100%);
+      color: #460307;
+      border-color: #fff3b0;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold-bright);
+      border-color: var(--gold-line);
+    }
+
+    .btn-danger {
+      background: rgba(185, 28, 28, 0.35);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    /* Compact/portrait screens fallback */
+    @media (max-width: 780px) {
+      html, body {
+        overflow: auto;
+      }
+      .board-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .board-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .brand {
+        justify-content: center;
+      }
+      .meta-controls {
+        justify-content: space-between;
+      }
+      .grid-head,
+      .grid-row {
+        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+      }
+      .formula-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="board-shell">
+    <header class="board-header">
+      <div class="brand">
+        <img class="brand-logo" src="/logo.png" alt="โลโก้ห้างทองเพชรรัตน์" />
+        <div class="brand-text">
+          <div id="shop-title" class="brand-title">ห้างทองเพชรรัตน์ (บ้านกรวด)</div>
+          <div class="brand-sub">ประกาศราคาซื้อ-ขายทองคำประจำวัน • ทองคำมาตรฐาน 96.5%</div>
+        </div>
+      </div>
+
+      <div class="ref-strip" aria-label="ราคาอ้างอิงทองคำแท่งสมาคมค้าทองคำ">
+        <div class="ref-item">
+          <span class="ref-label">ทองแท่ง ขายออก <span id="badge-manual-sell" class="ref-badge-manual" style="display:none">กำหนดเอง</span></span>
+          <span id="ref-bar-sell" class="ref-val">-</span>
+        </div>
+        <div class="ref-divider"></div>
+        <div class="ref-item">
+          <span class="ref-label">ทองแท่ง รับซื้อ <span id="badge-manual-buy" class="ref-badge-manual" style="display:none">กำหนดเอง</span></span>
+          <span id="ref-bar-buy" class="ref-val">-</span>
+        </div>
+      </div>
+
+      <div class="meta-controls">
+        <div class="clock-box">
+          <div id="live-clock" class="clock-time">--:--:--</div>
+          <div id="announce-meta" class="clock-meta">กำลังโหลดราคา...</div>
+        </div>
+        <div class="ctrl-group">
+          <button id="btn-refresh" class="icon-btn" title="รีเฟรชราคาทองทันที" onclick="loadBoard(true)">↻</button>
+          <button id="btn-fullscreen" class="icon-btn" title="สลับเต็มจอ" onclick="toggleFullscreen()">⛶</button>
+          <button id="btn-settings" class="icon-btn" title="ตั้งค่าสูตรคำนวณราคา" onclick="openSettings()">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="offline-banner" class="offline-banner"></div>
+
+    <main class="board-frame" aria-label="ตารางราคาซื้อขายทองคำตามน้ำหนัก">
+      <div class="grid-head">
+        <div class="head-cell">
+          <div class="head-title">น้ำหนัก</div>
+          <div class="head-sub">5 ขนาดมาตรฐาน</div>
+        </div>
+        <div class="head-cell">
+          <div class="head-title">ราคาขายทองรูปพรรณ</div>
+          <div class="head-sub">อ้างอิงทองแท่ง ขายออก</div>
+        </div>
+        <div class="head-cell">
+          <div class="head-title">ราคาขายทองแท่ง</div>
+          <div class="head-sub">อ้างอิงทองแท่ง ขายออก</div>
+        </div>
+        <div class="head-cell">
+          <div class="head-title">รับซื้อทอง</div>
+          <div class="head-sub">อ้างอิงทองแท่ง รับซื้อ</div>
+        </div>
+      </div>
+      <div id="rows-container" style="display:contents"></div>
+    </main>
+
+    <footer class="board-footer">
+      <span id="footer-formula-hint">ตัวเลขใหญ่: ปัดเศษตามตั้งค่า • ตัวเลขเล็กด้านล่าง: ค่าคำนวณจริง</span>
+      <span id="footer-sync-status">อัปเดตอัตโนมัติทุก 60 วินาที</span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" onclick="if (event.target === this) closeSettings()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <h2 id="settings-title">⚙ ตั้งค่าสูตรคำนวณ &amp; การแสดงผลจอหน้าร้าน</h2>
+        <button class="icon-btn" onclick="closeSettings()" title="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-grid">
+          <div class="field">
+            <label for="cfg-shop-title">ชื่อร้านบนหน้าจอ</label>
+            <input id="cfg-shop-title" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfg-rounding-step">การปัดเศษราคา (บาท)</label>
+            <select id="cfg-rounding-step">
+              <option value="0">ไม่ปัดขั้นตอน (ปัดจำนวนเต็ม 1 บาท)</option>
+              <option value="10">ปัดทีละ 10 บาท</option>
+              <option value="50">ปัดทีละ 50 บาท (แนะนำ)</option>
+              <option value="100">ปัดทีละ 100 บาท</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-rounding-mode">ทิศทางการปัดเศษ</label>
+            <select id="cfg-rounding-mode">
+              <option value="round">ปัดใกล้เคียงที่สุด</option>
+              <option value="ceil">ปัดขึ้นเสมอ</option>
+              <option value="floor">ปัดลงเสมอ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-refresh-sec">ดึงราคาใหม่อัตโนมัติ (วินาที)</label>
+            <input id="cfg-refresh-sec" type="number" min="10" max="3600" step="5" />
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h3>สูตรรับซื้อทอง &amp; ราคาอ้างอิง</h3>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="cfg-buyback-factor">ตัวคูณรับซื้อ (weight × ? × ...)</label>
+              <input id="cfg-buyback-factor" type="number" step="0.0001" min="0.0001" max="1" />
+            </div>
+            <div class="field">
+              <label for="cfg-buyback-deduct">ส่วนต่างหักรับซื้อ (แท่งรับซื้อ − ?)</label>
+              <input id="cfg-buyback-deduct" type="number" step="50" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-manual-sell">กำหนดราคาแท่งขายออกเอง (เว้นว่าง = อัตโนมัติ)</label>
+              <input id="cfg-manual-sell" type="number" step="50" min="0" placeholder="ใช้ราคาสมาคมอัตโนมัติ" />
+            </div>
+            <div class="field">
+              <label for="cfg-manual-buy">กำหนดราคาแท่งรับซื้อเอง (เว้นว่าง = อัตโนมัติ)</label>
+              <input id="cfg-manual-buy" type="number" step="50" min="0" placeholder="ใช้ราคาสมาคมอัตโนมัติ" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h3>สูตรราคาขายแยกตามน้ำหนักมาตรฐาน (อ้างอิง: ทองแท่ง ขายออก ÷ ตัวหาร + ค่าบวก)</h3>
+          <table class="formula-table">
+            <thead>
+              <tr>
+                <th>น้ำหนัก</th>
+                <th>กรัม (g)</th>
+                <th>รูปพรรณ ÷ ตัวหาร</th>
+                <th>รูปพรรณ + บวก (บาท)</th>
+                <th>แท่ง ÷ ตัวหาร</th>
+                <th>แท่ง + บวก (บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="cfg-weights-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" onclick="resetSettings()">รีเซ็ตสูตรตั้งต้น</button>
+        <span id="settings-status" class="status-note"></span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeSettings()">ยกเลิก</button>
+          <button class="btn btn-gold" onclick="saveSettings()">บันทึกสูตรและแสดงผล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentBoardData = null;
+    let pollTimer = null;
+
+    function fmtInt(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n) || n <= 0) return '-';
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtExact(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n) || n <= 0) return '-';
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtGrams(g) {
+      const n = Number(g);
+      if (!Number.isFinite(n)) return '';
+      return Number.isInteger(n) ? `${n}g` : `${n.toFixed(1)}g`;
+    }
+
+    function formatThaiShortDate(dateIso) {
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || '';
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${d} ${months[m - 1]} ${String(y + 543).slice(-2)}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderBoard(data) {
+      currentBoardData = data;
+      const { live, config, effective, rows } = data;
+
+      document.getElementById('shop-title').textContent = config.shop_title || 'ห้างทองเพชรรัตน์ (บ้านกรวด)';
+      document.getElementById('ref-bar-sell').textContent = fmtInt(effective.bar_sell);
+      document.getElementById('ref-bar-buy').textContent = fmtInt(effective.bar_buy);
+      document.getElementById('badge-manual-sell').style.display = effective.is_manual_sell ? 'inline-block' : 'none';
+      document.getElementById('badge-manual-buy').style.display = effective.is_manual_buy ? 'inline-block' : 'none';
+
+      const metaParts = [];
+      if (live && live.date_iso) metaParts.push(formatThaiShortDate(live.date_iso));
+      if (live && live.seq) metaParts.push(`ครั้งที่ ${live.seq}`);
+      if (live && live.time_str) metaParts.push(`${live.time_str} น.`);
+      document.getElementById('announce-meta').textContent = metaParts.join(' • ') || 'ข้อมูลล่าสุด';
+
+      const banner = document.getElementById('offline-banner');
+      if (live && live.warning) {
+        banner.textContent = live.warning;
+        banner.classList.add('visible');
+      } else {
+        banner.classList.remove('visible');
+      }
+
+      const stepLabel = Number(config.rounding_step) > 0 ? `ปัดทีละ ${config.rounding_step} บ.` : 'ปัดจำนวนเต็ม';
+      document.getElementById('footer-formula-hint').textContent =
+        `ตัวเลขใหญ่: ราคาขาย/รับซื้อ (${stepLabel}) • ตัวเลขเล็กด้านล่าง: ราคาคำนวณจริง`;
+      document.getElementById('footer-sync-status').textContent =
+        `อัปเดตอัตโนมัติทุก ${config.refresh_seconds} วินาที`;
+
+      const html = rows
+        .map((r) => `
+          <div class="grid-row">
+            <div class="cell weight-cell">
+              <div class="weight-name">${escapeHtml(r.label)}</div>
+              <div class="weight-grams">(${fmtGrams(r.weight_g)})</div>
+            </div>
+            <div class="cell col-orn-sell">
+              <div class="price-rounded">${fmtInt(r.orn_rounded)}</div>
+              <div class="price-real">จริง ${fmtExact(r.orn_exact)}</div>
+            </div>
+            <div class="cell col-bar-sell">
+              <div class="price-rounded">${fmtInt(r.bar_rounded)}</div>
+              <div class="price-real">จริง ${fmtExact(r.bar_exact)}</div>
+            </div>
+            <div class="cell col-buyback">
+              <div class="price-rounded">${fmtInt(r.buyback_rounded)}</div>
+              <div class="price-real">จริง ${fmtExact(r.buyback_exact)}</div>
+            </div>
+          </div>
+        `)
+        .join('');
+      document.getElementById('rows-container').innerHTML = html;
+
+      scheduleNextPoll(config.refresh_seconds || 60);
+    }
+
+    function scheduleNextPoll(seconds) {
+      if (pollTimer) clearTimeout(pollTimer);
+      const ms = Math.max(10, Number(seconds) || 60) * 1000;
+      pollTimer = setTimeout(() => loadBoard(false), ms);
+    }
+
+    async function loadBoard(forceRefresh = false) {
+      const btn = document.getElementById('btn-refresh');
+      btn.classList.add('spinning');
+      try {
+        const res = await fetch(`/api/display/board${forceRefresh ? '?refresh=1' : ''}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error((json && json.error) || 'โหลดราคาทองไม่สำเร็จ');
+        }
+        renderBoard(json.data);
+      } catch (err) {
+        const banner = document.getElementById('offline-banner');
+        banner.textContent = err.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
+        banner.classList.add('visible');
+        scheduleNextPoll(30);
+      } finally {
+        btn.classList.remove('spinning');
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function openSettings() {
+      if (!currentBoardData) return;
+      const cfg = currentBoardData.config;
+      document.getElementById('cfg-shop-title').value = cfg.shop_title || '';
+      document.getElementById('cfg-rounding-step').value = String(cfg.rounding_step ?? 50);
+      document.getElementById('cfg-rounding-mode').value = cfg.rounding_mode || 'round';
+      document.getElementById('cfg-refresh-sec').value = cfg.refresh_seconds ?? 60;
+      document.getElementById('cfg-buyback-factor').value = cfg.buyback_factor ?? 0.0656;
+      document.getElementById('cfg-buyback-deduct').value = cfg.buyback_deduct ?? 5000;
+      document.getElementById('cfg-manual-sell').value = cfg.manual_bar_sell ?? '';
+      document.getElementById('cfg-manual-buy').value = cfg.manual_bar_buy ?? '';
+      document.getElementById('settings-status').textContent = '';
+
+      const tbody = document.getElementById('cfg-weights-body');
+      tbody.innerHTML = (cfg.weights || [])
+        .map(
+          (w) => `
+          <tr data-key="${escapeHtml(w.key)}">
+            <td>${escapeHtml(w.label)}</td>
+            <td><input type="number" step="0.1" min="0.1" data-f="weight_g" value="${w.weight_g}" /></td>
+            <td><input type="number" step="0.5" min="0.5" data-f="orn_divisor" value="${w.orn_divisor}" /></td>
+            <td><input type="number" step="50" data-f="orn_add" value="${w.orn_add}" /></td>
+            <td><input type="number" step="0.5" min="0.5" data-f="bar_divisor" value="${w.bar_divisor}" /></td>
+            <td><input type="number" step="50" data-f="bar_add" value="${w.bar_add}" /></td>
+          </tr>
+        `,
+        )
+        .join('');
+
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    async function saveSettings() {
+      const statusEl = document.getElementById('settings-status');
+      statusEl.textContent = 'กำลังบันทึก...';
+
+      const existingWeights = (currentBoardData && currentBoardData.config && currentBoardData.config.weights) || [];
+      const labelByKey = new Map(existingWeights.map((w) => [w.key, w.label]));
+      const weights = Array.from(document.querySelectorAll('#cfg-weights-body tr')).map((tr) => {
+        const key = tr.getAttribute('data-key');
+        const getNum = (f) => Number(tr.querySelector(`[data-f="${f}"]`).value);
+        return {
+          key,
+          label: labelByKey.get(key) || key,
+          weight_g: getNum('weight_g'),
+          orn_divisor: getNum('orn_divisor'),
+          orn_add: getNum('orn_add'),
+          bar_divisor: getNum('bar_divisor'),
+          bar_add: getNum('bar_add'),
+        };
+      });
+
+      const manualSellRaw = document.getElementById('cfg-manual-sell').value.trim();
+      const manualBuyRaw = document.getElementById('cfg-manual-buy').value.trim();
+
+      const payload = {
+        shop_title: document.getElementById('cfg-shop-title').value.trim(),
+        rounding_step: Number(document.getElementById('cfg-rounding-step').value),
+        rounding_mode: document.getElementById('cfg-rounding-mode').value,
+        refresh_seconds: Number(document.getElementById('cfg-refresh-sec').value),
+        buyback_factor: Number(document.getElementById('cfg-buyback-factor').value),
+        buyback_deduct: Number(document.getElementById('cfg-buyback-deduct').value),
+        manual_bar_sell: manualSellRaw ? Number(manualSellRaw) : null,
+        manual_bar_buy: manualBuyRaw ? Number(manualBuyRaw) : null,
+        weights,
+      };
+
+      try {
+        const res = await fetch('/api/display/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error((json && json.error) || 'บันทึกไม่สำเร็จ');
+        }
+        renderBoard(json.data);
+        closeSettings();
+      } catch (err) {
+        statusEl.textContent = err.message || 'บันทึกไม่สำเร็จ';
+      }
+    }
+
+    async function resetSettings() {
+      const statusEl = document.getElementById('settings-status');
+      statusEl.textContent = 'กำลังรีเซ็ต...';
+      try {
+        const res = await fetch('/api/display/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reset: true }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error((json && json.error) || 'รีเซ็ตไม่สำเร็จ');
+        }
+        renderBoard(json.data);
+        openSettings();
+        document.getElementById('settings-status').textContent = 'รีเซ็ตเป็นสูตรตั้งต้นแล้ว';
+      } catch (err) {
+        statusEl.textContent = err.message || 'รีเซ็ตไม่สำเร็จ';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSettings();
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadBoard(false);
+  </script>
+</body>
+</html>

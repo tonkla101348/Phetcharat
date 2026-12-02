@@ -2727,6 +2727,157 @@ function getDashboardSummary(yearBe) {
   };
 }
 
+const DISPLAY_CONFIG_KEY = 'display_board_config_json';
+
+const DEFAULT_DISPLAY_BOARD_CONFIG = Object.freeze({
+  shop_title: 'ห้างทองเพชรรัตน์ (บ้านกรวด)',
+  buyback_factor: 0.0656,
+  buyback_deduct: 5000,
+  rounding_step: 50,
+  rounding_mode: 'round',
+  refresh_seconds: 60,
+  manual_bar_sell: null,
+  manual_bar_buy: null,
+  weights: [
+    { key: '1b', label: '1 บาท', weight_g: 15.2, orn_divisor: 1, orn_add: 3500, bar_divisor: 1, bar_add: 550 },
+    { key: '2s', label: '2 สลึง', weight_g: 7.6, orn_divisor: 2, orn_add: 2500, bar_divisor: 2, bar_add: 500 },
+    { key: '1s', label: '1 สลึง', weight_g: 3.8, orn_divisor: 4, orn_add: 2000, bar_divisor: 4, bar_add: 400 },
+    { key: 'half_s', label: 'ครึ่งสลึง', weight_g: 1.9, orn_divisor: 8, orn_add: 1200, bar_divisor: 8, bar_add: 350 },
+    { key: '1g', label: '1 กรัม', weight_g: 1.0, orn_divisor: 15, orn_add: 800, bar_divisor: 15, bar_add: 350 },
+  ],
+});
+
+function cloneDefaultDisplayConfig() {
+  return {
+    ...DEFAULT_DISPLAY_BOARD_CONFIG,
+    weights: DEFAULT_DISPLAY_BOARD_CONFIG.weights.map((w) => ({ ...w })),
+  };
+}
+
+function normalizeDisplayBoardConfig(raw) {
+  const base = cloneDefaultDisplayConfig();
+  if (!raw || typeof raw !== 'object') return base;
+
+  if (typeof raw.shop_title === 'string' && raw.shop_title.trim()) {
+    base.shop_title = raw.shop_title.trim();
+  }
+  const factor = Number(raw.buyback_factor);
+  if (Number.isFinite(factor) && factor > 0 && factor <= 1) {
+    base.buyback_factor = factor;
+  }
+  const deduct = Number(raw.buyback_deduct);
+  if (Number.isFinite(deduct) && deduct >= 0) {
+    base.buyback_deduct = deduct;
+  }
+  const step = Number(raw.rounding_step);
+  if (Number.isFinite(step) && step >= 0 && step <= 1000) {
+    base.rounding_step = step;
+  }
+  if (raw.rounding_mode === 'round' || raw.rounding_mode === 'ceil' || raw.rounding_mode === 'floor') {
+    base.rounding_mode = raw.rounding_mode;
+  }
+  const refresh = Number(raw.refresh_seconds);
+  if (Number.isFinite(refresh) && refresh >= 10 && refresh <= 3600) {
+    base.refresh_seconds = Math.round(refresh);
+  }
+  const manualSell = raw.manual_bar_sell === '' || raw.manual_bar_sell === null || raw.manual_bar_sell === undefined
+    ? null
+    : Number(raw.manual_bar_sell);
+  base.manual_bar_sell = Number.isFinite(manualSell) && manualSell > 0 ? round2(manualSell) : null;
+
+  const manualBuy = raw.manual_bar_buy === '' || raw.manual_bar_buy === null || raw.manual_bar_buy === undefined
+    ? null
+    : Number(raw.manual_bar_buy);
+  base.manual_bar_buy = Number.isFinite(manualBuy) && manualBuy > 0 ? round2(manualBuy) : null;
+
+  if (Array.isArray(raw.weights)) {
+    const byKey = new Map(raw.weights.filter((w) => w && w.key).map((w) => [String(w.key), w]));
+    base.weights = base.weights.map((def) => {
+      const inc = byKey.get(def.key);
+      if (!inc) return def;
+      const weightG = Number(inc.weight_g);
+      const ornDiv = Number(inc.orn_divisor);
+      const ornAdd = Number(inc.orn_add);
+      const barDiv = Number(inc.bar_divisor);
+      const barAdd = Number(inc.bar_add);
+      return {
+        key: def.key,
+        label: typeof inc.label === 'string' && inc.label.trim() ? inc.label.trim() : def.label,
+        weight_g: Number.isFinite(weightG) && weightG > 0 ? weightG : def.weight_g,
+        orn_divisor: Number.isFinite(ornDiv) && ornDiv > 0 ? ornDiv : def.orn_divisor,
+        orn_add: Number.isFinite(ornAdd) ? ornAdd : def.orn_add,
+        bar_divisor: Number.isFinite(barDiv) && barDiv > 0 ? barDiv : def.bar_divisor,
+        bar_add: Number.isFinite(barAdd) ? barAdd : def.bar_add,
+      };
+    });
+  }
+  return base;
+}
+
+function getLatestGoldDailyPrice() {
+  return stmt('SELECT * FROM gold_daily_prices ORDER BY date_iso DESC, seq DESC LIMIT 1').get() || null;
+}
+
+function getDisplayBoardConfig() {
+  const row = stmt('SELECT value FROM sync_config WHERE key = ?').get(DISPLAY_CONFIG_KEY);
+  if (!row || !row.value) return cloneDefaultDisplayConfig();
+  try {
+    return normalizeDisplayBoardConfig(JSON.parse(row.value));
+  } catch {
+    return cloneDefaultDisplayConfig();
+  }
+}
+
+function saveDisplayBoardConfig(input) {
+  const next = input && input.reset ? cloneDefaultDisplayConfig() : normalizeDisplayBoardConfig(input);
+  setSyncConfig({ [DISPLAY_CONFIG_KEY]: JSON.stringify(next) });
+  return next;
+}
+
+function applyDisplayRounding(val, step = 50, mode = 'round') {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 0;
+  const s = Number(step);
+  if (!Number.isFinite(s) || s <= 0) {
+    return Math.round(num);
+  }
+  const ratio = num / s;
+  if (mode === 'ceil') return Math.ceil(ratio - 1e-9) * s;
+  if (mode === 'floor') return Math.floor(ratio + 1e-9) * s;
+  return Math.round(ratio) * s;
+}
+
+function computeDisplayBoardRows(barSell, barBuy, rawCfg) {
+  const cfg = normalizeDisplayBoardConfig(rawCfg || getDisplayBoardConfig());
+  const sellRef = Number.isFinite(Number(barSell)) && Number(barSell) > 0 ? Number(barSell) : 0;
+  const buyRef = Number.isFinite(Number(barBuy)) && Number(barBuy) > 0 ? Number(barBuy) : 0;
+  return cfg.weights.map((w) => {
+    const ornExact = sellRef > 0 ? round2(sellRef / w.orn_divisor + w.orn_add) : 0;
+    const ornRounded = sellRef > 0 ? applyDisplayRounding(ornExact, cfg.rounding_step, cfg.rounding_mode) : 0;
+    const barExact = sellRef > 0 ? round2(sellRef / w.bar_divisor + w.bar_add) : 0;
+    const barRounded = sellRef > 0 ? applyDisplayRounding(barExact, cfg.rounding_step, cfg.rounding_mode) : 0;
+    const buybackExact =
+      buyRef > 0 ? round2(Math.max(0, w.weight_g * cfg.buyback_factor * (buyRef - cfg.buyback_deduct))) : 0;
+    const buybackRounded = buyRef > 0 ? applyDisplayRounding(buybackExact, cfg.rounding_step, cfg.rounding_mode) : 0;
+
+    return {
+      key: w.key,
+      label: w.label,
+      weight_g: w.weight_g,
+      orn_divisor: w.orn_divisor,
+      orn_add: w.orn_add,
+      bar_divisor: w.bar_divisor,
+      bar_add: w.bar_add,
+      orn_exact: ornExact,
+      orn_rounded: ornRounded,
+      bar_exact: barExact,
+      bar_rounded: barRounded,
+      buyback_exact: buybackExact,
+      buyback_rounded: buybackRounded,
+    };
+  });
+}
+
 module.exports = {
   db,
   SHEET_IDS,
@@ -2774,4 +2925,9 @@ module.exports = {
   formatThaiDateShort,
   formatThaiDateLong,
   getTodayIsoBangkok,
+  DEFAULT_DISPLAY_BOARD_CONFIG,
+  getLatestGoldDailyPrice,
+  getDisplayBoardConfig,
+  saveDisplayBoardConfig,
+  computeDisplayBoardRows,
 };

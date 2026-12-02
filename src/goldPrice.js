@@ -3,8 +3,11 @@ const dbMod = require('./db');
 const BASE_URL = 'https://xn--42cah7d0cxcvbbb9x.com';
 const CURRENT_MONTH_TTL_MS = 10 * 60 * 1000;
 const RECENT_PAGE_TTL_MS = 60 * 1000;
+const LIVE_PRICE_TTL_MS = 60 * 1000;
 const inFlightMonthFetches = new Map();
 let recentPageCache = { fetchedAt: 0, rows: null };
+let livePriceCache = { fetchedAt: 0, payload: null };
+let inFlightLiveFetch = null;
 
 const THAI_MONTHS_FULL = [
   'มกราคม',
@@ -284,7 +287,73 @@ async function fetchAndCacheMonthGoldPrices({ monthKey = '', yearBe = 0, monthNu
   return flight;
 }
 
+async function fetchLatestLiveGoldPrice({ forceRefresh = false } = {}) {
+  if (!forceRefresh && livePriceCache.payload && Date.now() - livePriceCache.fetchedAt < LIVE_PRICE_TTL_MS) {
+    return { ...livePriceCache.payload, fromCache: true };
+  }
+  if (!forceRefresh && inFlightLiveFetch) {
+    return inFlightLiveFetch;
+  }
+
+  const runLiveFetch = async () => {
+    const homeUrl = `${BASE_URL}/`;
+    const recentUrl = `${BASE_URL}/${encodeURI('ราคาทองย้อนหลัง')}/`;
+    const errors = [];
+
+    for (const url of [homeUrl, recentUrl]) {
+      try {
+        const page = await fetchPagePrices(url);
+        if (page.ok && page.rows.length > 0) {
+          const latest = page.rows[page.rows.length - 1];
+          dbMod.upsertGoldDailyPrices([latest]);
+          const stored = dbMod.getLatestGoldDailyPrice() || latest;
+          const payload = {
+            ...stored,
+            source_url: url,
+            fetched_at: new Date().toISOString(),
+            fromCache: false,
+            is_offline_fallback: false,
+            warning: '',
+          };
+          livePriceCache = { fetchedAt: Date.now(), payload };
+          return payload;
+        }
+      } catch (err) {
+        errors.push(err && err.message ? err.message : String(err));
+      }
+    }
+
+    const dbFallback = dbMod.getLatestGoldDailyPrice();
+    if (dbFallback) {
+      return {
+        ...dbFallback,
+        source_url: 'local_cache',
+        fetched_at: new Date().toISOString(),
+        fromCache: true,
+        is_offline_fallback: true,
+        warning: errors.length
+          ? `ไม่สามารถเชื่อมต่อ ราคาทองคำวันนี้.com ได้ (${errors[0]}) — ใช้ราคาล่าสุดที่บันทึกไว้`
+          : 'ไม่พบข้อมูลประกาศใหม่ — ใช้ราคาล่าสุดที่บันทึกไว้',
+      };
+    }
+
+    throw new Error(
+      `ไม่สามารถดึงราคาทองจาก ราคาทองคำวันนี้.com (${errors[0] || 'ไม่พบข้อมูลราคา'})`,
+    );
+  };
+
+  if (forceRefresh) {
+    return runLiveFetch();
+  }
+
+  inFlightLiveFetch = runLiveFetch().finally(() => {
+    inFlightLiveFetch = null;
+  });
+  return inFlightLiveFetch;
+}
+
 module.exports = {
   parseGoldHistoryHtml,
   fetchAndCacheMonthGoldPrices,
+  fetchLatestLiveGoldPrice,
 };

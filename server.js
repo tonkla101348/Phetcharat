@@ -104,7 +104,12 @@ function serveStatic(req, res, reqPath) {
     return;
   }
 
-  const relPath = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+  const relPath =
+    decoded === '/'
+      ? 'index.html'
+      : decoded === '/display' || decoded === '/display/'
+        ? 'display.html'
+        : decoded.replace(/^\/+/, '');
   const fullPath = path.resolve(PUBLIC_DIR, relPath);
   if (!fullPath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -548,6 +553,46 @@ async function handleApi(req, res, parsedUrl) {
   if (method === 'POST' && pathname === '/api/sync/reseed') {
     const result = dbMod.reseedFromSnapshots();
     return sendJson(res, 200, { ok: true, data: result });
+  }
+
+  const buildDisplayBoardPayload = (live, config) => {
+    const manualSell = Number(config.manual_bar_sell);
+    const manualBuy = Number(config.manual_bar_buy);
+    const effectiveBarSell = Number.isFinite(manualSell) && manualSell > 0 ? manualSell : Number((live && live.bar_sell) || 0);
+    const effectiveBarBuy = Number.isFinite(manualBuy) && manualBuy > 0 ? manualBuy : Number((live && live.bar_buy) || 0);
+    const rows = dbMod.computeDisplayBoardRows(effectiveBarSell, effectiveBarBuy, config);
+    return {
+      live,
+      config,
+      defaultConfig: dbMod.DEFAULT_DISPLAY_BOARD_CONFIG,
+      effective: {
+        bar_sell: effectiveBarSell,
+        bar_buy: effectiveBarBuy,
+        is_manual_sell: Number.isFinite(manualSell) && manualSell > 0,
+        is_manual_buy: Number.isFinite(manualBuy) && manualBuy > 0,
+      },
+      rows,
+    };
+  };
+
+  if (method === 'GET' && pathname === '/api/display/board') {
+    const forceRefresh =
+      parsedUrl.searchParams.get('refresh') === '1' || parsedUrl.searchParams.get('refresh') === 'true';
+    const live = await goldPriceMod.fetchLatestLiveGoldPrice({ forceRefresh });
+    const config = dbMod.getDisplayBoardConfig();
+    return sendJson(res, 200, { ok: true, data: buildDisplayBoardPayload(live, config) });
+  }
+
+  if (method === 'POST' && pathname === '/api/display/config') {
+    const body = await parseJsonBody(req);
+    const config = dbMod.saveDisplayBoardConfig(body);
+    let live = null;
+    try {
+      live = await goldPriceMod.fetchLatestLiveGoldPrice({ forceRefresh: false });
+    } catch {
+      live = dbMod.getLatestGoldDailyPrice() || { bar_sell: 0, bar_buy: 0 };
+    }
+    return sendJson(res, 200, { ok: true, data: buildDisplayBoardPayload(live, config) });
   }
 
   return sendJson(res, 404, { ok: false, error: `Unknown API route: ${method} ${pathname}` });
