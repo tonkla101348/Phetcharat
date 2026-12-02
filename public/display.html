@@ -7,20 +7,19 @@
   <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
-      --red-bright: #cc1522;
-      --red-mid: #9c0d18;
-      --red-deep: #6b070f;
-      --red-panel: #fffdf8;
-      --red-row-alt: #fff4d8;
+      --bg-top: #8b0c14;
+      --bg-mid: #6b070e;
+      --bg-deep: #4d0409;
       --gold-bright: #ffe46b;
       --gold-rich: #f5c33b;
-      --gold-mid: #d4a11e;
-      --gold-line: rgba(255, 224, 102, 0.45);
-      --gold-border: rgba(255, 224, 102, 0.75);
+      --gold-card-border: #f2cf66;
+      --crimson-ink: #9b0b12;
+      --navy-ink: #0f172a;
+      --bronze-ink: #8b6200;
+      --green-price: #159947;
       --text-white: #ffffff;
       --text-cream: #fff4d2;
-      --text-muted-real: rgba(92, 64, 46, 0.48);
-      --buy-green: #7ef2a6;
+      --text-muted-real: #7a7067;
     }
 
     * {
@@ -36,9 +35,8 @@
       font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
       color: var(--text-white);
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 214, 77, 0.16) 0%, transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(212, 161, 30, 0.10) 0%, transparent 45%),
-        linear-gradient(160deg, var(--red-bright) 0%, var(--red-mid) 48%, var(--red-deep) 100%);
+        radial-gradient(ellipse at 35% 0%, rgba(255, 214, 77, 0.14) 0%, transparent 52%),
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
@@ -48,40 +46,40 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: clamp(10px, 1.4vh, 20px) clamp(12px, 1.8vw, 28px);
-      gap: clamp(8px, 1.1vh, 16px);
+      padding: clamp(12px, 1.8vh, 22px) clamp(14px, 2vw, 28px);
+      gap: clamp(10px, 1.3vh, 18px);
     }
 
-    /* Top bar: Logo + Title + Reference Bar + Live Clock */
+    /* Unboxed 3-column header directly on crimson canvas */
     .board-header {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto auto;
       align-items: center;
       gap: clamp(12px, 1.8vw, 28px);
-      padding: clamp(8px, 1.1vh, 15px) clamp(14px, 1.8vw, 26px);
-      background: linear-gradient(180deg, rgba(166, 16, 26, 0.92) 0%, rgba(112, 9, 17, 0.94) 100%);
-      border: 2px solid var(--gold-border);
-      border-radius: 16px;
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 240, 170, 0.35);
+    }
+
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.1vh, 14px);
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: clamp(10px, 1.2vw, 18px);
+      gap: clamp(10px, 1.3vw, 18px);
       min-width: 0;
     }
 
     .brand-logo {
-      width: clamp(44px, 5.2vh, 72px);
-      height: clamp(44px, 5.2vh, 72px);
-      border-radius: 50%;
-      border: 2px solid var(--gold-bright);
+      width: clamp(46px, 5.8vh, 72px);
+      height: clamp(46px, 5.8vh, 72px);
+      border-radius: 14px;
+      border: 2px solid #f5cf60;
       background: #4e0409;
       object-fit: cover;
-      box-shadow: 0 0 18px rgba(255, 216, 77, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 216, 77, 0.28);
       flex-shrink: 0;
     }
 
@@ -97,7 +95,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
       line-height: 1.12;
       white-space: nowrap;
       overflow: hidden;
@@ -107,115 +105,184 @@
     .brand-sub {
       font-size: clamp(11px, 1.15vw, 17px);
       color: var(--text-cream);
-      opacity: 0.85;
-      margin-top: 2px;
-      letter-spacing: 0.03em;
+      opacity: 0.88;
+      margin-top: 3px;
+      letter-spacing: 0.02em;
     }
 
-    /* Reference GTA Strip in center of header */
-    .ref-strip {
+    .status-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: clamp(10px, 1.6vw, 24px);
-      padding: clamp(6px, 0.9vh, 12px) clamp(12px, 1.5vw, 24px);
-      background: rgba(92, 6, 12, 0.52);
-      border: 1.5px solid var(--gold-line);
-      border-radius: 12px;
+      gap: clamp(10px, 1.2vw, 18px);
       flex-wrap: wrap;
     }
 
-    .ref-item {
-      display: flex;
-      flex-direction: column;
+    .clock-pill {
+      display: inline-flex;
       align-items: center;
-      line-height: 1.1;
+      gap: 9px;
+      padding: clamp(5px, 0.7vh, 9px) clamp(12px, 1.3vw, 18px);
+      background: rgba(45, 3, 7, 0.72);
+      border: 1px solid rgba(255, 216, 77, 0.28);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
     }
 
-    .ref-label {
-      font-size: clamp(10px, 0.95vw, 14px);
-      color: var(--gold-bright);
-      opacity: 0.9;
-      font-weight: 600;
-      margin-bottom: 2px;
+    .dot-gold-glow {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffd84d;
+      box-shadow: 0 0 8px rgba(255, 216, 77, 0.9);
+      flex-shrink: 0;
     }
 
-    .ref-val {
-      font-size: clamp(18px, 2.05vw, 32px);
+    .clock-time {
+      font-size: clamp(16px, 1.75vw, 26px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-white);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      line-height: 1;
+    }
+
+    .clock-meta {
+      font-size: clamp(12px, 1.18vw, 18px);
+      font-weight: 600;
+      color: var(--text-cream);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    /* Floating White/Cream GTA Reference Card */
+    .ref-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+      border-radius: 18px;
+      border: 2px solid var(--gold-card-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      min-width: clamp(300px, 31vw, 460px);
+    }
+
+    .ref-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: clamp(7px, 0.85vh, 11px) clamp(14px, 1.5vw, 22px);
+      border-bottom: 1px solid #f2e5bf;
+      background: rgba(255, 248, 224, 0.55);
+    }
+
+    .ref-card-title {
+      font-size: clamp(11px, 1vw, 15px);
+      font-weight: 800;
+      color: var(--crimson-ink);
+    }
+
+    .ref-card-unit {
+      font-size: clamp(10px, 0.9vw, 13px);
+      font-weight: 600;
+      color: var(--text-muted-real);
+    }
+
+    .ref-card-body {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      padding: clamp(10px, 1.25vh, 16px) clamp(14px, 1.5vw, 22px);
+      gap: clamp(10px, 1.2vw, 18px);
+    }
+
+    .ref-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
 
     .ref-divider {
       width: 1px;
-      height: clamp(26px, 3.6vh, 44px);
-      background: var(--gold-line);
+      height: clamp(36px, 4.8vh, 56px);
+      background: #eadfb8;
+    }
+
+    .ref-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(11px, 1.05vw, 15px);
+      font-weight: 700;
+      color: #4b3d33;
+    }
+
+    .dot-green-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-price);
+      flex-shrink: 0;
+    }
+
+    .dot-red-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c81e1e;
+      flex-shrink: 0;
+    }
+
+    .ref-val {
+      font-size: clamp(24px, 2.75vw, 44px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--green-price);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
     }
 
     .ref-badge-manual {
       display: inline-block;
-      margin-left: 5px;
+      margin-left: 4px;
       padding: 1px 6px;
-      font-size: clamp(9px, 0.8vw, 11px);
+      font-size: clamp(9px, 0.78vw, 11px);
       font-weight: 700;
       border-radius: 999px;
-      background: var(--gold-bright);
-      color: #4a0408;
+      background: #fde047;
+      color: #5c1608;
       vertical-align: middle;
     }
 
-    /* Right side: Update info + Clock + Controls */
-    .meta-controls {
+    /* Far-right Vertical Control Dock */
+    .ctrl-dock {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: clamp(10px, 1.1vw, 18px);
-    }
-
-    .clock-box {
-      text-align: right;
-      line-height: 1.15;
-    }
-
-    .clock-time {
-      font-size: clamp(18px, 1.9vw, 30px);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-    }
-
-    .clock-meta {
-      font-size: clamp(10px, 0.95vw, 14px);
-      color: var(--text-cream);
-      opacity: 0.82;
-      white-space: nowrap;
-    }
-
-    .ctrl-group {
-      display: flex;
-      align-items: center;
+      justify-content: center;
       gap: 6px;
+      padding: 7px;
+      background: rgba(45, 4, 8, 0.76);
+      border: 1.5px solid rgba(255, 224, 102, 0.36);
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
     }
 
     .icon-btn {
-      width: clamp(34px, 3.8vh, 46px);
-      height: clamp(34px, 3.8vh, 46px);
-      border-radius: 10px;
-      border: 1.5px solid var(--gold-line);
-      background: rgba(45, 4, 7, 0.65);
+      width: clamp(32px, 3.6vh, 42px);
+      height: clamp(32px, 3.6vh, 42px);
+      border-radius: 9px;
+      border: 1px solid rgba(255, 224, 102, 0.25);
+      background: rgba(94, 10, 18, 0.45);
       color: var(--gold-bright);
-      font-size: clamp(15px, 1.5vw, 20px);
+      font-size: clamp(14px, 1.35vw, 18px);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.2s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .icon-btn:hover {
-      background: rgba(255, 224, 102, 0.2);
+      background: rgba(255, 224, 102, 0.22);
       border-color: var(--gold-bright);
       transform: translateY(-1px);
     }
@@ -233,10 +300,11 @@
       to { transform: rotate(360deg); }
     }
 
-    :fullscreen .ctrl-group {
-      opacity: 0.35;
+    :fullscreen .ctrl-dock {
+      opacity: 0.32;
+      transition: opacity 0.2s ease;
     }
-    :fullscreen .ctrl-group:hover {
+    :fullscreen .ctrl-dock:hover {
       opacity: 1;
     }
 
@@ -255,115 +323,141 @@
       display: block;
     }
 
-    /* Main Price Board Grid */
+    /* Main Price Board Card */
     .board-frame {
       flex: 1;
       min-height: 0;
       display: grid;
       grid-template-rows: auto repeat(5, minmax(0, 1fr));
-      background: var(--red-panel);
-      border: 2.5px solid var(--gold-border);
-      border-radius: 18px;
+      background: #ffffff;
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.55),
-        inset 0 0 40px rgba(255, 214, 77, 0.06);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
     }
 
     .grid-head,
     .grid-row {
       display: grid;
-      grid-template-columns: minmax(150px, 1.1fr) 1.25fr 1.25fr 1.25fr;
+      grid-template-columns: minmax(180px, 1.15fr) 1.2fr 1.2fr 1.2fr;
       align-items: stretch;
     }
 
     .grid-head {
-      background: linear-gradient(180deg, #ffe97d 0%, #f1b929 52%, #cf9012 100%);
-      color: #460307;
-      border-bottom: 2px solid #fff2ab;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(90deg, #fce276 0%, #f8cf4e 52%, #f0b924 100%);
+      color: #231404;
     }
 
     .head-cell {
-      padding: clamp(8px, 1.25vh, 18px) clamp(8px, 1.2vw, 18px);
+      padding: clamp(10px, 1.45vh, 20px) clamp(14px, 1.8vw, 28px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
-      text-align: center;
-      border-right: 1.5px solid rgba(90, 6, 12, 0.28);
+      align-items: flex-end;
+      text-align: right;
     }
 
     .head-cell:first-child {
       align-items: flex-start;
       text-align: left;
-      padding-left: clamp(16px, 2vw, 32px);
+      padding-left: clamp(20px, 2.5vw, 38px);
     }
 
     .head-cell:last-child {
-      border-right: none;
+      padding-right: clamp(20px, 2.5vw, 38px);
+    }
+
+    .head-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .head-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 7px;
+      font-size: clamp(10px, 0.92vw, 14px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
+    .head-pill.pill-crimson {
+      background: var(--crimson-ink);
+    }
+
+    .head-pill.pill-navy {
+      background: var(--navy-ink);
+    }
+
+    .head-pill.pill-bronze {
+      background: var(--bronze-ink);
     }
 
     .head-title {
-      font-size: clamp(15px, 1.95vw, 31px);
+      font-size: clamp(15px, 1.85vw, 29px);
       font-weight: 800;
       line-height: 1.15;
+      color: #231404;
     }
 
     .head-sub {
-      font-size: clamp(10px, 0.95vw, 14px);
-      font-weight: 700;
-      opacity: 0.78;
+      font-size: clamp(10px, 0.92vw, 14px);
+      font-weight: 600;
+      color: rgba(35, 20, 4, 0.72);
       margin-top: 2px;
     }
 
     .grid-row {
-      border-bottom: 1.5px solid rgba(196, 145, 28, 0.34);
+      background: #ffffff;
       transition: background 0.2s ease;
     }
 
-    .grid-row:nth-child(odd) {
-      background: var(--red-row-alt);
-    }
-
-    .grid-row:last-child {
-      border-bottom: none;
+    .grid-row:nth-child(even) {
+      background: #fef8e4;
     }
 
     .cell {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
-      padding: clamp(4px, 0.7vh, 12px) clamp(8px, 1.2vw, 20px);
-      border-right: 1px solid rgba(196, 145, 28, 0.34);
+      align-items: flex-end;
+      text-align: right;
+      padding: clamp(4px, 0.7vh, 12px) clamp(14px, 1.8vw, 28px);
       min-width: 0;
     }
 
     .cell:last-child {
-      border-right: none;
+      padding-right: clamp(20px, 2.5vw, 38px);
     }
 
     .weight-cell {
-      align-items: flex-start;
-      padding-left: clamp(16px, 2vw, 32px);
-      background: linear-gradient(90deg, rgba(245, 195, 59, 0.22) 0%, rgba(255, 245, 214, 0.35) 100%);
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      text-align: left;
+      gap: clamp(6px, 0.7vw, 12px);
+      padding-left: clamp(20px, 2.5vw, 38px);
     }
 
     .weight-name {
-      font-size: clamp(22px, 2.95vw, 48px);
+      font-size: clamp(22px, 2.85vw, 46px);
       font-weight: 800;
-      color: #9e0b16;
-      text-shadow: none;
+      color: var(--crimson-ink);
       line-height: 1.08;
+      white-space: nowrap;
     }
 
     .weight-grams {
       font-size: clamp(12px, 1.25vw, 20px);
       font-weight: 600;
-      color: #6b3b20;
-      opacity: 0.85;
-      margin-top: 2px;
+      color: #6e6259;
+      white-space: nowrap;
     }
 
     .price-rounded {
@@ -372,24 +466,23 @@
       font-variant-numeric: tabular-nums;
       line-height: 1.02;
       letter-spacing: -0.01em;
-      color: #9e0b16;
-      text-shadow: none;
+      color: var(--crimson-ink);
     }
 
     .cell.col-bar-sell .price-rounded {
-      color: #1e1614;
+      color: var(--navy-ink);
     }
 
     .cell.col-buyback .price-rounded {
-      color: #9a5a00;
+      color: var(--bronze-ink);
     }
 
     .price-real {
-      font-size: clamp(10px, 1.05vw, 16px);
+      font-size: clamp(10px, 1vw, 15px);
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--text-muted-real);
-      margin-top: clamp(2px, 0.35vh, 6px);
+      margin-top: clamp(2px, 0.3vh, 5px);
       line-height: 1.1;
       letter-spacing: 0.01em;
     }
@@ -406,8 +499,31 @@
       gap: 12px;
       padding: 0 6px;
       font-size: clamp(11px, 1vw, 14px);
-      color: rgba(255, 240, 194, 0.68);
+      color: rgba(255, 240, 194, 0.78);
       flex-wrap: wrap;
+    }
+
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-dot-gold {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f5c33b;
+      flex-shrink: 0;
+    }
+
+    .footer-dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px rgba(74, 222, 128, 0.75);
+      flex-shrink: 0;
     }
 
     /* Settings Modal */
@@ -433,7 +549,7 @@
       display: flex;
       flex-direction: column;
       background: #2b0408;
-      border: 2px solid var(--gold-border);
+      border: 2px solid rgba(255, 224, 102, 0.7);
       border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
       color: #fff8e6;
@@ -446,7 +562,7 @@
       justify-content: space-between;
       padding: 14px 20px;
       background: linear-gradient(90deg, #7d0a12 0%, #4b0408 100%);
-      border-bottom: 1.5px solid var(--gold-line);
+      border-bottom: 1.5px solid rgba(255, 224, 102, 0.35);
     }
 
     .modal-head h2 {
@@ -486,7 +602,7 @@
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid var(--gold-line);
+      border: 1px solid rgba(255, 224, 102, 0.38);
       background: rgba(15, 2, 4, 0.72);
       color: #ffffff;
       font-size: 14px;
@@ -503,7 +619,7 @@
       padding: 12px 14px;
       border-radius: 12px;
       background: rgba(74, 5, 11, 0.55);
-      border: 1px solid var(--gold-line);
+      border: 1px solid rgba(255, 224, 102, 0.35);
     }
 
     .section-box h3 {
@@ -542,7 +658,7 @@
       width: 84px;
       padding: 6px 8px;
       border-radius: 6px;
-      border: 1px solid var(--gold-line);
+      border: 1px solid rgba(255, 224, 102, 0.38);
       background: rgba(15, 2, 4, 0.75);
       color: #ffffff;
       text-align: right;
@@ -557,7 +673,7 @@
       gap: 10px;
       padding: 12px 20px;
       background: rgba(35, 3, 5, 0.9);
-      border-top: 1.5px solid var(--gold-line);
+      border-top: 1.5px solid rgba(255, 224, 102, 0.35);
       flex-wrap: wrap;
     }
 
@@ -580,7 +696,7 @@
     .btn-outline {
       background: transparent;
       color: var(--gold-bright);
-      border-color: var(--gold-line);
+      border-color: rgba(255, 224, 102, 0.45);
     }
 
     .btn-danger {
@@ -595,7 +711,7 @@
     }
 
     /* Compact/portrait screens fallback */
-    @media (max-width: 780px) {
+    @media (max-width: 900px) {
       html, body {
         overflow: auto;
       }
@@ -605,17 +721,18 @@
       }
       .board-header {
         grid-template-columns: 1fr;
-        text-align: center;
       }
-      .brand {
-        justify-content: center;
+      .ref-card {
+        min-width: 0;
+        width: 100%;
       }
-      .meta-controls {
-        justify-content: space-between;
+      .ctrl-dock {
+        flex-direction: row;
+        justify-self: end;
       }
       .grid-head,
       .grid-row {
-        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+        grid-template-columns: 1.05fr 1fr 1fr 1fr;
       }
       .formula-table {
         display: block;
@@ -627,36 +744,51 @@
 <body>
   <div class="board-shell">
     <header class="board-header">
-      <div class="brand">
-        <img class="brand-logo" src="/logo.png" alt="โลโก้ห้างทองเพชรรัตน์" />
-        <div class="brand-text">
-          <div id="shop-title" class="brand-title">ห้างทองเพชรรัตน์ (บ้านกรวด)</div>
-          <div class="brand-sub">ประกาศราคาซื้อ-ขายทองคำประจำวัน • ทองคำมาตรฐาน 96.5%</div>
+      <div class="brand-col">
+        <div class="brand">
+          <img class="brand-logo" src="/logo.png" alt="โลโก้ห้างทองเพชรรัตน์" />
+          <div class="brand-text">
+            <div id="shop-title" class="brand-title">ห้างทองเพชรรัตน์ (บ้านกรวด)</div>
+            <div class="brand-sub">ประกาศราคาซื้อ-ขายทองคำประจำวัน • ทองคำมาตรฐาน 96.5%</div>
+          </div>
         </div>
-      </div>
-
-      <div class="ref-strip" aria-label="ราคาอ้างอิงทองคำแท่งสมาคมค้าทองคำ">
-        <div class="ref-item">
-          <span class="ref-label">ทองแท่ง ขายออก <span id="badge-manual-sell" class="ref-badge-manual" style="display:none">กำหนดเอง</span></span>
-          <span id="ref-bar-sell" class="ref-val">-</span>
-        </div>
-        <div class="ref-divider"></div>
-        <div class="ref-item">
-          <span class="ref-label">ทองแท่ง รับซื้อ <span id="badge-manual-buy" class="ref-badge-manual" style="display:none">กำหนดเอง</span></span>
-          <span id="ref-bar-buy" class="ref-val">-</span>
-        </div>
-      </div>
-
-      <div class="meta-controls">
-        <div class="clock-box">
-          <div id="live-clock" class="clock-time">--:--:--</div>
+        <div class="status-row">
+          <div class="clock-pill">
+            <span class="dot-gold-glow" aria-hidden="true"></span>
+            <span id="live-clock" class="clock-time">--:--:--</span>
+          </div>
           <div id="announce-meta" class="clock-meta">กำลังโหลดราคา...</div>
         </div>
-        <div class="ctrl-group">
-          <button id="btn-refresh" class="icon-btn" title="รีเฟรชราคาทองทันที" onclick="loadBoard(true)">↻</button>
-          <button id="btn-fullscreen" class="icon-btn" title="สลับเต็มจอ" onclick="toggleFullscreen()">⛶</button>
-          <button id="btn-settings" class="icon-btn" title="ตั้งค่าสูตรคำนวณราคา" onclick="openSettings()">⚙</button>
+      </div>
+
+      <section class="ref-card" aria-label="ราคาทองคำแท่งมาตรฐาน 96.5%">
+        <div class="ref-card-head">
+          <span class="ref-card-title">ราคาทองคำแท่งมาตรฐาน 96.5%</span>
+          <span class="ref-card-unit">บาทละ (บาท)</span>
         </div>
+        <div class="ref-card-body">
+          <div class="ref-col">
+            <span class="ref-label">
+              <span class="dot-green-sm" aria-hidden="true"></span>
+              รับซื้อ <span id="badge-manual-buy" class="ref-badge-manual" style="display:none">กำหนดเอง</span>
+            </span>
+            <span id="ref-bar-buy" class="ref-val">-</span>
+          </div>
+          <div class="ref-divider" aria-hidden="true"></div>
+          <div class="ref-col">
+            <span class="ref-label">
+              <span class="dot-red-sm" aria-hidden="true"></span>
+              ขายออก <span id="badge-manual-sell" class="ref-badge-manual" style="display:none">กำหนดเอง</span>
+            </span>
+            <span id="ref-bar-sell" class="ref-val">-</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="ctrl-dock" aria-label="เครื่องมือหน้าจอ">
+        <button id="btn-refresh" class="icon-btn" title="รีเฟรชราคาทองทันที" onclick="loadBoard(true)">↻</button>
+        <button id="btn-fullscreen" class="icon-btn" title="สลับเต็มจอ" onclick="toggleFullscreen()">⛶</button>
+        <button id="btn-settings" class="icon-btn" title="ตั้งค่าสูตรคำนวณราคา" onclick="openSettings()">⚙</button>
       </div>
     </header>
 
@@ -669,15 +801,24 @@
           <div class="head-sub">5 ขนาดมาตรฐาน</div>
         </div>
         <div class="head-cell">
-          <div class="head-title">ราคาขายทองรูปพรรณ</div>
+          <div class="head-inline">
+            <span class="head-pill pill-crimson">ขายออก</span>
+            <span class="head-title">ราคาขายทองรูปพรรณ</span>
+          </div>
           <div class="head-sub">อ้างอิงทองแท่ง ขายออก</div>
         </div>
         <div class="head-cell">
-          <div class="head-title">ราคาขายทองแท่ง</div>
+          <div class="head-inline">
+            <span class="head-pill pill-navy">ขายออก</span>
+            <span class="head-title">ราคาขายทองแท่ง</span>
+          </div>
           <div class="head-sub">อ้างอิงทองแท่ง ขายออก</div>
         </div>
         <div class="head-cell">
-          <div class="head-title">รับซื้อทอง</div>
+          <div class="head-inline">
+            <span class="head-pill pill-bronze">รับซื้อ</span>
+            <span class="head-title">รับซื้อทอง</span>
+          </div>
           <div class="head-sub">อ้างอิงทองแท่ง รับซื้อ</div>
         </div>
       </div>
@@ -685,8 +826,14 @@
     </main>
 
     <footer class="board-footer">
-      <span id="footer-formula-hint">ตัวเลขใหญ่: ปัดเศษตามตั้งค่า • ตัวเลขเล็กด้านล่าง: ค่าคำนวณจริง</span>
-      <span id="footer-sync-status">อัปเดตอัตโนมัติทุก 60 วินาที</span>
+      <span class="footer-item">
+        <span class="footer-dot-gold" aria-hidden="true"></span>
+        <span id="footer-formula-hint">ตัวเลขใหญ่: ราคาขาย/รับซื้อ (ปัดทีละ 50 บ.) • ตัวเลขเล็กด้านล่าง: ราคาคำนวณจริง</span>
+      </span>
+      <span class="footer-item">
+        <span class="footer-dot-green" aria-hidden="true"></span>
+        <span id="footer-sync-status">อัปเดตอัตโนมัติทุก 60 วินาที</span>
+      </span>
     </footer>
   </div>
 
@@ -786,6 +933,8 @@
   <script>
     let currentBoardData = null;
     let pollTimer = null;
+    let currentRefreshSeconds = 60;
+    let nextPollAtMs = 0;
 
     function fmtInt(num) {
       const n = Number(num);
@@ -805,17 +954,33 @@
       return Number.isInteger(n) ? `${n}g` : `${n.toFixed(1)}g`;
     }
 
-    function formatThaiShortDate(dateIso) {
+    function formatThaiFullDate(dateIso) {
       if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return dateIso || '';
       const [y, m, d] = dateIso.split('-').map(Number);
-      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      return `${d} ${months[m - 1]} ${String(y + 543).slice(-2)}`;
+      const months = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+      ];
+      return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y + 543}`;
     }
 
     function updateClock() {
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
-      document.getElementById('live-clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      document.getElementById('live-clock').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      updateSyncCountdown();
+    }
+
+    function updateSyncCountdown() {
+      const el = document.getElementById('footer-sync-status');
+      if (!el) return;
+      if (nextPollAtMs > 0) {
+        const remaining = Math.max(0, Math.ceil((nextPollAtMs - Date.now()) / 1000));
+        el.textContent = `อัปเดตอัตโนมัติทุก ${currentRefreshSeconds} วินาที (${remaining} วิ)`;
+      } else {
+        el.textContent = `อัปเดตอัตโนมัติทุก ${currentRefreshSeconds} วินาที`;
+      }
     }
 
     function escapeHtml(str) {
@@ -836,11 +1001,14 @@
       document.getElementById('badge-manual-sell').style.display = effective.is_manual_sell ? 'inline-block' : 'none';
       document.getElementById('badge-manual-buy').style.display = effective.is_manual_buy ? 'inline-block' : 'none';
 
-      const metaParts = [];
-      if (live && live.date_iso) metaParts.push(formatThaiShortDate(live.date_iso));
-      if (live && live.seq) metaParts.push(`ครั้งที่ ${live.seq}`);
-      if (live && live.time_str) metaParts.push(`${live.time_str} น.`);
-      document.getElementById('announce-meta').textContent = metaParts.join(' • ') || 'ข้อมูลล่าสุด';
+      const dateText = live && live.date_iso ? formatThaiFullDate(live.date_iso) : '';
+      const seqParts = [];
+      if (live && live.seq) seqParts.push(`ครั้งที่ ${live.seq}`);
+      if (live && live.time_str) seqParts.push(`${live.time_str} น.`);
+      const metaText = dateText && seqParts.length
+        ? `${dateText}  |  ${seqParts.join(' • ')}`
+        : (dateText || seqParts.join(' • ') || 'ข้อมูลล่าสุด');
+      document.getElementById('announce-meta').textContent = metaText;
 
       const banner = document.getElementById('offline-banner');
       if (live && live.warning) {
@@ -858,15 +1026,13 @@
       document.getElementById('footer-formula-hint').textContent = showReal
         ? `ตัวเลขใหญ่: ราคาขาย/รับซื้อ (${stepLabel}) • ตัวเลขเล็กด้านล่าง: ราคาคำนวณจริง`
         : `ราคาขาย/รับซื้อ (${stepLabel})`;
-      document.getElementById('footer-sync-status').textContent =
-        `อัปเดตอัตโนมัติทุก ${config.refresh_seconds} วินาที`;
 
       const html = rows
         .map((r) => `
           <div class="grid-row">
             <div class="cell weight-cell">
-              <div class="weight-name">${escapeHtml(r.label)}</div>
-              <div class="weight-grams">(${fmtGrams(r.weight_g)})</div>
+              <span class="weight-name">${escapeHtml(r.label)}</span>
+              <span class="weight-grams">(${fmtGrams(r.weight_g)})</span>
             </div>
             <div class="cell col-orn-sell">
               <div class="price-rounded">${fmtInt(r.orn_rounded)}</div>
@@ -890,7 +1056,11 @@
 
     function scheduleNextPoll(seconds) {
       if (pollTimer) clearTimeout(pollTimer);
-      const ms = Math.max(10, Number(seconds) || 60) * 1000;
+      const sec = Math.max(10, Number(seconds) || 60);
+      currentRefreshSeconds = sec;
+      const ms = sec * 1000;
+      nextPollAtMs = Date.now() + ms;
+      updateSyncCountdown();
       pollTimer = setTimeout(() => loadBoard(false), ms);
     }
 
