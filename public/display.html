@@ -10,8 +10,8 @@
       --red-bright: #cc1522;
       --red-mid: #9c0d18;
       --red-deep: #6b070f;
-      --red-panel: linear-gradient(180deg, rgba(182, 20, 30, 0.92) 0%, rgba(142, 12, 22, 0.95) 100%);
-      --red-row-alt: rgba(224, 38, 46, 0.34);
+      --red-panel: #fffdf8;
+      --red-row-alt: #fff4d8;
       --gold-bright: #ffe46b;
       --gold-rich: #f5c33b;
       --gold-mid: #d4a11e;
@@ -19,7 +19,7 @@
       --gold-border: rgba(255, 224, 102, 0.75);
       --text-white: #ffffff;
       --text-cream: #fff4d2;
-      --text-muted-real: rgba(255, 242, 204, 0.55);
+      --text-muted-real: rgba(92, 64, 46, 0.48);
       --buy-green: #7ef2a6;
     }
 
@@ -318,7 +318,7 @@
     }
 
     .grid-row {
-      border-bottom: 1.5px solid var(--gold-line);
+      border-bottom: 1.5px solid rgba(196, 145, 28, 0.34);
       transition: background 0.2s ease;
     }
 
@@ -336,7 +336,7 @@
       justify-content: center;
       align-items: center;
       padding: clamp(4px, 0.7vh, 12px) clamp(8px, 1.2vw, 20px);
-      border-right: 1px solid var(--gold-line);
+      border-right: 1px solid rgba(196, 145, 28, 0.34);
       min-width: 0;
     }
 
@@ -347,22 +347,22 @@
     .weight-cell {
       align-items: flex-start;
       padding-left: clamp(16px, 2vw, 32px);
-      background: linear-gradient(90deg, rgba(255, 214, 77, 0.08) 0%, transparent 100%);
+      background: linear-gradient(90deg, rgba(245, 195, 59, 0.22) 0%, rgba(255, 245, 214, 0.35) 100%);
     }
 
     .weight-name {
       font-size: clamp(22px, 2.95vw, 48px);
       font-weight: 800;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      color: #9e0b16;
+      text-shadow: none;
       line-height: 1.08;
     }
 
     .weight-grams {
       font-size: clamp(12px, 1.25vw, 20px);
       font-weight: 600;
-      color: var(--text-cream);
-      opacity: 0.76;
+      color: #6b3b20;
+      opacity: 0.85;
       margin-top: 2px;
     }
 
@@ -372,18 +372,16 @@
       font-variant-numeric: tabular-nums;
       line-height: 1.02;
       letter-spacing: -0.01em;
-      color: var(--text-white);
-      text-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.65),
-        0 0 1px rgba(255, 224, 102, 0.35);
+      color: #9e0b16;
+      text-shadow: none;
     }
 
     .cell.col-bar-sell .price-rounded {
-      color: #fff8dc;
+      color: #1e1614;
     }
 
     .cell.col-buyback .price-rounded {
-      color: var(--gold-bright);
+      color: #9a5a00;
     }
 
     .price-real {
