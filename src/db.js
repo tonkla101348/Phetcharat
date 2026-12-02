@@ -2736,6 +2736,7 @@ const DEFAULT_DISPLAY_BOARD_CONFIG = Object.freeze({
   rounding_step: 50,
   rounding_mode: 'round',
   refresh_seconds: 60,
+  show_real_number: true,
   manual_bar_sell: null,
   manual_bar_buy: null,
   weights: [
@@ -2779,6 +2780,9 @@ function normalizeDisplayBoardConfig(raw) {
   const refresh = Number(raw.refresh_seconds);
   if (Number.isFinite(refresh) && refresh >= 10 && refresh <= 3600) {
     base.refresh_seconds = Math.round(refresh);
+  }
+  if (typeof raw.show_real_number === 'boolean') {
+    base.show_real_number = raw.show_real_number;
   }
   const manualSell = raw.manual_bar_sell === '' || raw.manual_bar_sell === null || raw.manual_bar_sell === undefined
     ? null

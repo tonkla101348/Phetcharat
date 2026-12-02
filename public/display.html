@@ -396,6 +396,10 @@
       letter-spacing: 0.01em;
     }
 
+    .board-frame.hide-real .price-real {
+      display: none;
+    }
+
     /* Footer bar */
     .board-footer {
       display: flex;
@@ -722,6 +726,13 @@
             <label for="cfg-refresh-sec">ดึงราคาใหม่อัตโนมัติ (วินาที)</label>
             <input id="cfg-refresh-sec" type="number" min="10" max="3600" step="5" />
           </div>
+          <div class="field">
+            <label for="cfg-show-real-number">แสดงตัวเลขคำนวณจริงด้านล่าง</label>
+            <select id="cfg-show-real-number">
+              <option value="true">เปิดแสดง (ค่าตั้งต้น)</option>
+              <option value="false">ปิดการแสดง</option>
+            </select>
+          </div>
         </div>
 
         <div class="section-box">
@@ -841,9 +852,14 @@
         banner.classList.remove('visible');
       }
 
+      const showReal = config.show_real_number !== false;
+      const frame = document.querySelector('.board-frame');
+      if (frame) frame.classList.toggle('hide-real', !showReal);
+
       const stepLabel = Number(config.rounding_step) > 0 ? `ปัดทีละ ${config.rounding_step} บ.` : 'ปัดจำนวนเต็ม';
-      document.getElementById('footer-formula-hint').textContent =
-        `ตัวเลขใหญ่: ราคาขาย/รับซื้อ (${stepLabel}) • ตัวเลขเล็กด้านล่าง: ราคาคำนวณจริง`;
+      document.getElementById('footer-formula-hint').textContent = showReal
+        ? `ตัวเลขใหญ่: ราคาขาย/รับซื้อ (${stepLabel}) • ตัวเลขเล็กด้านล่าง: ราคาคำนวณจริง`
+        : `ราคาขาย/รับซื้อ (${stepLabel})`;
       document.getElementById('footer-sync-status').textContent =
         `อัปเดตอัตโนมัติทุก ${config.refresh_seconds} วินาที`;
 
@@ -915,6 +931,7 @@
       document.getElementById('cfg-rounding-step').value = String(cfg.rounding_step ?? 50);
       document.getElementById('cfg-rounding-mode').value = cfg.rounding_mode || 'round';
       document.getElementById('cfg-refresh-sec').value = cfg.refresh_seconds ?? 60;
+      document.getElementById('cfg-show-real-number').value = cfg.show_real_number === false ? 'false' : 'true';
       document.getElementById('cfg-buyback-factor').value = cfg.buyback_factor ?? 0.0656;
       document.getElementById('cfg-buyback-deduct').value = cfg.buyback_deduct ?? 5000;
       document.getElementById('cfg-manual-sell').value = cfg.manual_bar_sell ?? '';
@@ -972,6 +989,7 @@
         rounding_step: Number(document.getElementById('cfg-rounding-step').value),
         rounding_mode: document.getElementById('cfg-rounding-mode').value,
         refresh_seconds: Number(document.getElementById('cfg-refresh-sec').value),
+        show_real_number: document.getElementById('cfg-show-real-number').value === 'true',
         buyback_factor: Number(document.getElementById('cfg-buyback-factor').value),
         buyback_deduct: Number(document.getElementById('cfg-buyback-deduct').value),
         manual_bar_sell: manualSellRaw ? Number(manualSellRaw) : null,
